@@ -80,5 +80,48 @@ export const login = async (req, res) => {
 
 
 //verificar el email
+export const verifyEmail = async (req, res) => {
+    try{
+        const { code, email } = req.body;
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({
+                ok: false,
+                message: "Usuario no encontrado",
+            });
+        }
+
+        if (user.verificationCode !== code) {
+            return res.status(400).json({
+                ok: false,
+                message: "Codigo de verificacion incorrecto",
+            });
+        }
+
+        if (Date.now() > user.verificationCodeExpires) {
+            return res.status(400).json({
+                ok: false,
+                message: "El codigo de verificacion ha expirado",
+            });
+        }
+
+        user.emailVerifed = true;
+        user.verificationCode = undefined;
+        user.verificationCodeExpires = undefined;
+        await user.save();
+
+        return res.status(200).json({
+            ok: true,
+            message: "Email verificado exitosamente",
+        });
+    }catch(error){
+        return res.status(500).json({
+            ok: false,
+            message: "Error al verificar el email",
+            error: error.message,
+        });
+    }
+}; 
 
 //cerrar sesion
