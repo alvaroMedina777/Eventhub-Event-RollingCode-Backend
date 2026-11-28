@@ -1,7 +1,6 @@
 import { Schema, model } from "mongoose";
-
-import { Schema, model } from "mongoose";
 import bcrypt from "bcryptjs";
+
 const UserSchema = new Schema(
   {
     username: {
@@ -51,5 +50,14 @@ UserSchema.pre("save", async function () {
   const salt = bcrypt.genSaltSync(10);
   this.password = bcrypt.hashSync(this.password, salt);
 });
+
+//generar código de verificación
+UserSchema.methods.generateVerificationCode = function () {
+  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  this.emailVerifed = false;
+  this.verificationCode = code;
+  this.verificationCodeExpires = Date.now() + (15 * 60 * 1000); //son 15 minutos
+  return code;
+};
 
 export default model("User", UserSchema);
