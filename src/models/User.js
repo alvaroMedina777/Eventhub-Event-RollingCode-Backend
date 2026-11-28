@@ -60,4 +60,9 @@ UserSchema.methods.generateVerificationCode = function () {
   return code;
 };
 
+//metodo para comparar la contraseña ingresada
+UserSchema.methods.comparePassword = async function (password) {
+  return bcrypt.compareSync(password, this.password);
+};
+
 export default model("User", UserSchema);

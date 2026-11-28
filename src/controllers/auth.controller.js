@@ -36,6 +36,48 @@ export const registerUser = async (req, res) => {
 }
 
 //login
+export const login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
+        const user = await User.findOne({ email });
+
+        if (!user) {
+            return res.status(404).json({
+                ok: false,
+                message: "Usuario no encontrado",
+            });
+        }
+        const isPasswordValid = await user.comparePassword(password);
+        if (!isPasswordValid) {
+            return res.status(403).json({
+                ok: false,
+                message: "Credenciales incorrectas",
+            });
+        }
+
+        if(!user.emailVerifed) {
+            return res.status(403).json({
+                ok: false,
+                message: "Por favor verifica tu email",
+            });
+        }
+
+        //TODO: despues agregar cookies
+
+        return res.status(200).json({
+            ok: true,
+            message: "Login exitoso",
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            ok: false,
+            msg: 'Error al iniciar sesion',
+            error: error.message,
+        });
+    }
+}
+
 
 //verificar el email
 
