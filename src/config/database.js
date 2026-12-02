@@ -7,4 +7,4 @@ export const dbConnect = async () => {
   } catch (error) {
     console.log("Error de conexión", error);
   }
-};
+}
