@@ -6,5 +6,6 @@ export const dbConnect = async () => {
     console.log("✅ Base de datos conectada");
   } catch (error) {
     console.log("Error de conexión", error);
+    throw error;
   }
 }
