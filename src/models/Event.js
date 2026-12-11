@@ -30,6 +30,18 @@ const EventSchema = new Schema(
       required: true,
       min: 1,
     },
+    // entradas que quedan para vender, no pueden superar la capacidad.
+    availableTickets: {
+      type: Number,
+      required: true,
+      min: 0,
+      validate: {
+        validator: function (value) {
+          return value <= this.capacity;
+        },
+        message: "Las entradas disponibles no pueden superar la capacidad",
+      },
+    },
     image: {
       type: String,
     },
