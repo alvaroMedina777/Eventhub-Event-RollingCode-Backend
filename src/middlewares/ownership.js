@@ -18,7 +18,6 @@ export const isEventOwner = async (req, res, next) => {
 
     // el organizador solo los suyos
     if (event.createdBy.toString() !== req.user.id) {
-      // Si el findById recibe un id mal formado, mongoose tira un CastError
       return res
         .status(403)
         .json({ ok: false, msg: "olee, este evento no es tuyo" });
@@ -27,6 +26,11 @@ export const isEventOwner = async (req, res, next) => {
     req.event = event;
     next();
   } catch (error) {
+    // Si el findById recibe un id mal formado, mongoose tira un CastError
+    if (error.name === "CastError") {
+      return res.status(400).json({ ok: false, msg: "ID de evento inválido" });
+    }
+
     res.status(500).json({ ok: false, msg: "error al validar propiedad" });
   }
 };
