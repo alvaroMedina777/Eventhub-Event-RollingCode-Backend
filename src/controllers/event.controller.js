@@ -121,3 +121,97 @@ export const getEventById = async (req, res) => {
     });
   }
 };
+
+//actualizar evento
+export const updateEvent = async (req, res) => {
+  try {
+    const event = req.event || (await Event.findById(req.params.id));
+
+    if (!event) {
+      return res.status(404).json({
+        ok: false,
+        message: "Evento no encontrado",
+      });
+    }
+
+    const fields = [
+      "title",
+      "description",
+      "date",
+      "location",
+      "price",
+      "capacity",
+      "availableTickets",
+      "image",
+      "category",
+    ];
+
+    fields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        event[field] = req.body[field];
+      }
+    });
+
+    await event.save();
+
+    return res.status(200).json({
+      ok: true,
+      message: "Evento actualizado correctamente",
+      event,
+    });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        ok: false,
+        message: "ID de evento inválido",
+      });
+    }
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        ok: false,
+        message: "Los datos del evento son inválidos",
+      });
+    }
+
+    return res.status(500).json({
+      ok: false,
+      message: "Error al actualizar el evento",
+    });
+  }
+};
+
+//desactivar evento
+export const deleteEvent = async (req, res) => {
+  try {
+    const event = req.event || (await Event.findById(req.params.id));
+
+    if (!event) {
+      return res.status(404).json({
+        ok: false,
+        message: "Evento no encontrado",
+      });
+    }
+
+    event.isActive = false;
+    await event.save();
+
+    return res.status(200).json({
+      ok: true,
+      message: "Evento desactivado correctamente",
+      event,
+    });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        ok: false,
+        message: "ID de evento inválido",
+      });
+    }
+
+    return res.status(500).json({
+      ok: false,
+      message: "Error al desactivar el evento",
+    });
+  }
+};
