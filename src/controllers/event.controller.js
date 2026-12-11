@@ -50,13 +50,37 @@ export const createEvent = async (req, res) => {
   }
 };
 
-//listar eventos activos
+//listar eventos activos con paginación y búsqueda global
 export const getEvents = async (req, res) => {
   try {
-    const events = await Event.find({ isActive: true });
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
+    const search = req.query.search?.trim();
+
+    const filter = { isActive: true };
+
+    if (search) {
+      // escapamos los caracteres especiales para que el regex no rompa
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
+
+      filter.$or = [
+        { title: regex },
+        { description: regex },
+        { location: regex },
+      ];
+    }
+
+    const [total, events] = await Promise.all([
+      Event.countDocuments(filter),
+      Event.find(filter).skip((page - 1) * limit).limit(limit),
+    ]);
 
     return res.status(200).json({
       ok: true,
+      total,
+      page,
+      pages: Math.ceil(total / limit),
       events,
     });
   } catch (error) {
