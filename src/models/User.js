@@ -1,5 +1,6 @@
 import { Schema, model } from "mongoose";
 import bcrypt from "bcryptjs";
+import { ROLES } from "../config/roles.js";
 
 const UserSchema = new Schema(
   {
@@ -22,8 +23,8 @@ const UserSchema = new Schema(
     },
     role: {
       type: String,
-      enum: ["user", "admin", "superAdmin"],
-      default: "user",
+      enum: Object.values(ROLES), // -> usa los values de cliente, superAdmin y organizador.
+      default: ROLES.CLIENTE,
     },
     emailVerifed: {
       type: Boolean,
@@ -56,7 +57,7 @@ UserSchema.methods.generateVerificationCode = function () {
   const code = Math.floor(100000 + Math.random() * 900000).toString();
   this.emailVerifed = false;
   this.verificationCode = code;
-  this.verificationCodeExpires = Date.now() + (15 * 60 * 1000); //son 15 minutos
+  this.verificationCodeExpires = Date.now() + 15 * 60 * 1000; //son 15 minutos
   return code;
 };
 
