@@ -1,4 +1,5 @@
 import Event from "../models/Event.js";
+import { ROLES } from "../config/roles.js";
 
 // todavia no se usa: se enchufa en event.routes.js cuando hagamos la tarea de eventos jeje
 export const isEventOwner = async (req, res, next) => {
@@ -10,7 +11,7 @@ export const isEventOwner = async (req, res, next) => {
     }
 
     // el superadmin puede tocar cualquier evento
-    if (req.user.role === "SuperAdmin") {
+    if (req.user.role === ROLES.SUPERADMIN) {
       req.event = event;
       return next();
     }
