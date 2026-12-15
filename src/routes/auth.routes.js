@@ -11,6 +11,7 @@ import {
   loginValidation,
   registerValidation,
   validationPassword,
+  verifyEmailValidation,
 } from "../middlewares/validators.js";
 
 const router = Router();
@@ -31,6 +32,6 @@ router.post(
   handleValidationErrors,
   login,
 );
-router.post("/verify-email", verifyEmail);
+router.post("/verify-email", verifyEmailValidation(), verifyEmail);
 
 export default router;
