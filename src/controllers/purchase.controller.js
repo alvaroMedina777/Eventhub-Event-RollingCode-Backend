@@ -164,3 +164,22 @@ export const cancelPurchase = async (req, res) => {
     });
   }
 };
+
+//obtener historial de compras del usuario autenticado
+export const getPurchases = async (req, res) => {
+  try {
+    const purchases = await Purchase.find({ user: req.user._id })
+      .populate("event", "title date location price image")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      ok: true,
+      purchases,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      ok: false,
+      message: "Error al obtener las compras",
+    });
+  }
+};
