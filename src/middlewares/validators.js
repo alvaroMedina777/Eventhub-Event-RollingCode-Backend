@@ -117,11 +117,23 @@ export const registerValidation = () => [
 ];
 
 //validar login
-
 export const loginValidation = () => [
   check("email")
     .trim()
     .isEmail()
     .withMessage("Ingresá un email válido")
     .normalizeEmail({ gmail_remove_dots: false }),
+];
+
+//validar contraseña
+export const validationPassword = () => [
+  check("password")
+    .notEmpty()
+    .withMessage("La contraseña es requerida")
+    .isLength({ min: 8, max: 30 })
+    .withMessage("La contraseña debe tener como mínimo 6 caracteres")
+    .matches(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/)
+    .withMessage(
+      "La contraseña debe tener al menos 8 caracteres, una letra y un número",
+    ),
 ];
