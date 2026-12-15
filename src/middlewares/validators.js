@@ -115,3 +115,13 @@ export const registerValidation = () => [
       }
     }),
 ];
+
+//validar login
+
+export const loginValidation = () => [
+  check("email")
+    .trim()
+    .isEmail()
+    .withMessage("Ingresá un email válido")
+    .normalizeEmail({ gmail_remove_dots: false }),
+];
