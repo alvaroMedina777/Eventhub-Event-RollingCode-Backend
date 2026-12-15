@@ -8,6 +8,7 @@ import {
 import { authenticate } from "../middlewares/auth.js";
 import {
   handleValidationErrors,
+  loginValidation,
   registerValidation,
   validationPassword,
 } from "../middlewares/validators.js";
@@ -23,7 +24,13 @@ router.post(
   handleValidationErrors,
   registerUser,
 );
-router.post("/login", login);
+router.post(
+  "/login",
+  loginValidation(),
+  validationPassword(),
+  handleValidationErrors,
+  login,
+);
 router.post("/verify-email", verifyEmail);
 
 export default router;
