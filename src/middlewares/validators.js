@@ -137,3 +137,29 @@ export const validationPassword = () => [
       "La contraseña debe tener al menos 8 caracteres, una letra y un número",
     ),
 ];
+
+//validar código email
+export const verifyEmailValidation = () => [
+  check("code")
+    .notEmpty()
+    .withMessage("El código de verificación es necesario")
+    .trim()
+    .isNumeric()
+    .withMessage("El código debe ser un número")
+    .isLength({ min: 6, max: 6 })
+    .withMessage("El código debe tener 6 dígitos"),
+  check("email")
+    .notEmpty()
+    .withMessage("El correo es requerido")
+    .trim()
+    .isEmail()
+    .withMessage("Ingresá un email válido")
+    .normalizeEmail({ gmail_remove_dots: false })
+    .custom(async (value) => {
+      const user = await User.findOne({ email: value });
+      if (user.emailVerified) {
+        throw new Error("El email ya está verificado");
+      }
+    }),
+  handleValidationErrors,
+];
