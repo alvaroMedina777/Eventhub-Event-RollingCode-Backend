@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { createPurchase } from "../controllers/purchase.controller.js";
+import {
+  createPurchase,
+  cancelPurchase,
+} from "../controllers/purchase.controller.js";
 import { authenticate } from "../middlewares/auth.js";
 import {
   createPurchaseValidators,
@@ -15,5 +18,6 @@ router.post(
   handleValidationErrors,
   createPurchase,
 );
+router.patch("/:id/cancel", authenticate, cancelPurchase);
 
 export default router;

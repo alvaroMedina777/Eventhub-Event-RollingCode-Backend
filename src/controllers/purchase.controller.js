@@ -1,6 +1,23 @@
 import Event from "../models/Event.js";
 import Purchase from "../models/Purchase.js";
 
+const ALLOWED_TRANSITIONS = {
+  pending: ["completed", "cancelled"],
+  completed: [],
+  cancelled: [],
+};
+
+// cambia el estado de una compra respetando las transiciones permitidas
+export const changePurchaseStatus = async (purchase, status) => {
+  if (!ALLOWED_TRANSITIONS[purchase.status]?.includes(status)) {
+    return null;
+  }
+
+  purchase.status = status;
+  await purchase.save();
+  return purchase;
+};
+
 //crear compra
 export const createPurchase = async (req, res) => {
   const { eventId, quantity } = req.body;
@@ -92,6 +109,58 @@ export const createPurchase = async (req, res) => {
     return res.status(500).json({
       ok: false,
       message: "Error al crear la compra",
+    });
+  }
+};
+
+//cancelar compra y devolver las entradas al evento
+export const cancelPurchase = async (req, res) => {
+  try {
+    const purchase = await Purchase.findById(req.params.id);
+
+    if (!purchase) {
+      return res.status(404).json({
+        ok: false,
+        message: "Compra no encontrada",
+      });
+    }
+
+    if (!purchase.user.equals(req.user._id)) {
+      return res.status(403).json({
+        ok: false,
+        message: "No podés cancelar una compra que no es tuya",
+      });
+    }
+
+    const cancelled = await changePurchaseStatus(purchase, "cancelled");
+
+    if (!cancelled) {
+      return res.status(400).json({
+        ok: false,
+        message: "Solo se pueden cancelar compras pendientes",
+      });
+    }
+
+    await Event.findByIdAndUpdate(purchase.event, {
+      $inc: { availableTickets: purchase.quantity },
+    });
+
+    return res.status(200).json({
+      ok: true,
+      message: "Compra cancelada correctamente",
+      purchase: cancelled,
+    });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        ok: false,
+        message: "ID de compra inválido",
+      });
+    }
+
+    return res.status(500).json({
+      ok: false,
+      message: "Error al cancelar la compra",
     });
   }
 };
