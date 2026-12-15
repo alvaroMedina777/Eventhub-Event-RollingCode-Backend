@@ -55,6 +55,13 @@ export const login = async (req, res) => {
         }
 
         //TODO: despues agregar cookies
+        const token = generateToken(user._id);
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        })
 
         return res.status(200).json({
             ok: true,
@@ -117,3 +124,23 @@ export const verifyEmail = async (req, res) => {
 }; 
 
 //cerrar sesion
+
+export const logout = (req, res ) => {
+    try {
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax"
+        })
+
+        return res.status(200).json({
+            ok: true,
+            message: "Sesion cerrada exitosamente"
+        })
+    } catch (error) {
+        return res.status(500).json({
+            ok: false,
+            message: "Error al cerrar sesion"
+        })
+    }
+}
