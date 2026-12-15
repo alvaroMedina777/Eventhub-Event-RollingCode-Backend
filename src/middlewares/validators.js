@@ -86,5 +86,32 @@ export const updateEventValidators = [
     .optional()
     .isURL()
     .withMessage("La imagen debe ser una URL válida"),
-  check("isActive").optional().isBoolean().withMessage("isActive debe ser booleano"),
+  check("isActive")
+    .optional()
+    .isBoolean()
+    .withMessage("isActive debe ser booleano"),
+];
+
+// validar registro
+export const registerValidation = () => [
+  check("username")
+    .notEmpty()
+    .withMessage("El nombre de usuario no puede estar vacío")
+    .custom(async (value) => {
+      const user = await User.findOne({ username: value });
+      if (user) {
+        throw new Error("El usuario ya existe");
+      }
+    }),
+  //validación email
+  check("email")
+    .isEmail()
+    .withMessage("Ingresá un email válido")
+    .normalizeEmail({ gmail_remove_dots: false })
+    .custom(async (value) => {
+      const user = await User.findOne({ email: value });
+      if (user) {
+        throw new Error("El email ya existe");
+      }
+    }),
 ];
