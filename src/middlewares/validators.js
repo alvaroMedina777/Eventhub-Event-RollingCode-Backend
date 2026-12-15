@@ -88,3 +88,18 @@ export const updateEventValidators = [
     .withMessage("La imagen debe ser una URL válida"),
   check("isActive").optional().isBoolean().withMessage("isActive debe ser booleano"),
 ];
+
+// validaciones para crear una compra
+export const createPurchaseValidators = [
+  check("eventId")
+    .notEmpty()
+    .withMessage("El evento es obligatorio")
+    .isMongoId()
+    .withMessage("ID de evento inválido"),
+  check("quantity")
+    .notEmpty()
+    .withMessage("La cantidad es obligatoria")
+    .isInt({ min: 1 })
+    .withMessage("La cantidad debe ser un número entero mayor a 0")
+    .toInt(),
+];
