@@ -7,7 +7,7 @@ const ALLOWED_TRANSITIONS = {
   cancelled: [],
 };
 
-// cambia el estado de una compra respetando las transiciones permitidas
+//cambia el estado de una compra respetando las transiciones permitidas
 export const changePurchaseStatus = async (purchase, status) => {
   if (!ALLOWED_TRANSITIONS[purchase.status]?.includes(status)) {
     return null;
