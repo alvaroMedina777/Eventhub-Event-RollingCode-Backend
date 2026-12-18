@@ -121,6 +121,14 @@ export const verifyEmail = async (req, res) => {
   }
 };
 
+// obtener usuario autenticado (perfil)
+export const getMe = (req, res) => {
+    return res.status(200).json({
+        ok: true,
+        user: req.user,
+    });
+};
+
 //cerrar sesion
 
 export const logout = (req, res ) => {
