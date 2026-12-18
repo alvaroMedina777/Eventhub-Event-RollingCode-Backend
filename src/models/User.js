@@ -26,7 +26,7 @@ const UserSchema = new Schema(
       enum: Object.values(ROLES), // -> usa los values de cliente, superAdmin y organizador.
       default: ROLES.CLIENTE,
     },
-    emailVerifed: {
+    emailVerified: {
       type: Boolean,
       default: false,
     },
@@ -55,7 +55,7 @@ UserSchema.pre("save", async function () {
 //generar código de verificación
 UserSchema.methods.generateVerificationCode = function () {
   const code = Math.floor(100000 + Math.random() * 900000).toString();
-  this.emailVerifed = false;
+  this.emailVerified = false;
   this.verificationCode = code;
   this.verificationCodeExpires = Date.now() + 15 * 60 * 1000; //son 15 minutos
   return code;
