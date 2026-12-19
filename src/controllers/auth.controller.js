@@ -12,7 +12,16 @@ export const registerUser = async (req, res) => {
     const verificationCode = user.generateVerificationCode();
 
     await user.save();
-    await sendVerificationEmail(email, username, verificationCode);
+
+    try {
+      await sendVerificationEmail(email, username, verificationCode);
+    } catch {
+      await User.deleteOne({ _id: user._id });
+      return res.status(503).json({
+        ok: false,
+        message: "No se pudo enviar el correo de verificación. Intentá de nuevo.",
+      });
+    }
 
     return res.status(201).json({
       ok: true,
