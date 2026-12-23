@@ -1,9 +1,11 @@
 import User from "../models/User.js";
-import { sendVerificationEmail } from "../config/nodemailer.js";
+import { sendVerificationEmail } from "../config/brevo.js";
 import { generateToken } from "../utils/jwt.js";
 
 //registro
 export const registerUser = async (req, res) => {
+  let userCreated = null;
+
   try {
     const { username, email, password } = req.body;
 
@@ -11,26 +13,23 @@ export const registerUser = async (req, res) => {
 
     const verificationCode = user.generateVerificationCode();
 
-    await user.save();
+    userCreated = await user.save();
 
-    try {
-      await sendVerificationEmail(email, username, verificationCode);
-    } catch {
-      await User.deleteOne({ _id: user._id });
-      return res.status(503).json({
-        ok: false,
-        message: "No se pudo enviar el correo de verificación. Intentá de nuevo.",
-      });
-    }
+    await sendVerificationEmail(email, username, verificationCode);
 
     return res.status(201).json({
-      ok: true,
-      message: "Usuario registrado exitosamente. Por favor verifica tu email.",
+        ok: true,
+        message: "Usuario registrado exitosamente. Por favor verifica tu email.",
     });
   } catch (error) {
-    return res.status(500).json({
+    if (userCreated) {
+      await User.findByIdAndDelete(userCreated._id);
+      console.log(`Usuario eliminado debido a error en el envío de correo: ${userCreated._id}`);
+    }
+
+    return res.status(503).json({
       ok: false,
-      message: error.message,
+      message: "No se pudo enviar el correo de verificación. Intentá de nuevo.",
     });
   }
 };
