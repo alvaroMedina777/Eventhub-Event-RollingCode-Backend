@@ -30,6 +30,7 @@ export const registerUser = async (req, res) => {
     return res.status(503).json({
       ok: false,
       message: "No se pudo enviar el correo de verificación. Intentá de nuevo.",
+      error: error.message,
     });
   }
 };
