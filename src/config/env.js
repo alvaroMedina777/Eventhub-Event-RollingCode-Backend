@@ -1,0 +1,38 @@
+const isProduction = process.env.NODE_ENV === "production";
+
+for (const key of ["MONGO_URI", "JWT_SECRET"]) {
+  if (!process.env[key]) {
+    throw new Error(`Falta la variable de entorno obligatoria: ${key}`);
+  }
+}
+
+const jwtSecret = process.env.JWT_SECRET;
+
+if (
+  isProduction &&
+  (jwtSecret.length < 16 || /^(change-me|secret|cambia)/i.test(jwtSecret))
+) {
+  throw new Error("JWT_SECRET es demasiado débil para producción");
+}
+
+const corsOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+const cookieSameSite = (
+  process.env.COOKIE_SAMESITE || (isProduction ? "none" : "lax")
+).toLowerCase();
+
+export const env = {
+  isProduction,
+  port: Number(process.env.PORT) || 5300,
+  mongoUri: process.env.MONGO_URI,
+  jwtSecret,
+  jwtExpires: process.env.JWT_EXPIRES || "7d",
+  corsOrigins,
+  cookieSameSite,
+  cookieSecure: process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === "true"
+    : isProduction,
+};

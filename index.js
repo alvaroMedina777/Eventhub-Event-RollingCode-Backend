@@ -1,37 +1,66 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { env } from "./src/config/env.js";
 import { dbConnect } from "./src/config/database.js";
 import authRoutes from "./src/routes/auth.routes.js";
 import userRoutes from "./src/routes/user.routes.js";
 import eventRoutes from "./src/routes/event.routes.js";
 import purchaseRoutes from "./src/routes/purchase.routes.js";
+import { errorHandler, notFound } from "./src/middlewares/errorHandler.js";
 
 const app = express();
 
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+
+  const normalized = origin.replace(/\/+$/, "");
+  if (env.corsOrigins.includes(normalized)) return true;
+
+  return (
+    !env.isProduction &&
+    /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(normalized)
+  );
+};
+
+app.set("trust proxy", 1);
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+    origin: (origin, callback) => {
+      if (isAllowedOrigin(origin)) return callback(null, true);
+
+      const error = new Error("Origen no permitido por CORS");
+      error.status = 403;
+      return callback(error);
+    },
     credentials: true,
   }),
 );
-
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
+
+app.get("/api/health", (req, res) => {
+  return res.status(200).json({ ok: true, message: "API activa" });
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/purchases", purchaseRoutes);
 
-const PORT = process.env.PORT || 5500;
+app.use(notFound);
+app.use(errorHandler);
 
-await dbConnect().catch((error) => {
+try {
+  await dbConnect();
+} catch (error) {
   console.error(
     "No fue posible iniciar el servidor sin MongoDB",
     error.message,
   );
   process.exit(1);
-});
+}
 
-app.listen(PORT, () => console.log(`✅ Server online en puerto ${PORT}`));
+app.listen(env.port, () =>
+  console.log(`✅ Server online en puerto ${env.port}`),
+);
