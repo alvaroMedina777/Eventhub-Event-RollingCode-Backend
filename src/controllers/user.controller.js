@@ -7,7 +7,7 @@ export const getUsers = async (req, res) => {
     try {
         //con el metodo select excluimos campos
         const users = await User.find().select(
-            "-password -verificationCode -verificationCodeExpires"
+            "-password -verificationCode -verificationCodeExpires -__v"
         );
 
         return res.status(200).json({
@@ -27,7 +27,7 @@ export const getUserById = async (req, res) => {
     try {
         const id = req.params.id;
         const user = await User.findById(id).select(
-            "-password -verificationCode -verificationCodeExpires"
+            "-password -verificationCode -verificationCodeExpires -__v"
         );
 
         if (!user) {
@@ -77,7 +77,7 @@ export const updateProfile = async (req, res) => {
             {username: username},
             {new: true, runValidators: true}
         ).select(
-            "-password -verificationCode -verificationCodeExpires"
+            "-password -verificationCode -verificationCodeExpires -__v"
         )
 
         if (!user) {
@@ -139,7 +139,7 @@ export const changeRole = async (req, res) => {
             id,
             { role },
             { new: true, runValidators: true },
-        ).select("-password -verificationCode -verificationCodeExpires");
+        ).select("-password -verificationCode -verificationCodeExpires -__v");
 
         if (!user) {
             return res.status(404).json({
