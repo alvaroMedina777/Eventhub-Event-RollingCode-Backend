@@ -1,5 +1,34 @@
 import Event from "../models/Event.js";
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const parsePagination = (query) => {
+  const page = Math.max(Number.parseInt(query.page, 10) || 1, 1);
+  const limit = Math.min(
+    Math.max(Number.parseInt(query.limit, 10) || 10, 1),
+    50,
+  );
+
+  return { page, limit, skip: (page - 1) * limit };
+};
+
+const buildEventFilter = (query) => {
+  const filter = { isActive: true };
+  const search = query.search?.trim();
+
+  if (search) {
+    const regex = new RegExp(escapeRegex(search), "i");
+
+    filter.$or = [
+      { title: regex },
+      { description: regex },
+      { location: regex },
+    ];
+  }
+
+  return filter;
+};
+
 //crear evento
 export const createEvent = async (req, res) => {
   try {
@@ -53,27 +82,12 @@ export const createEvent = async (req, res) => {
 //listar eventos activos con paginación y búsqueda global
 export const getEvents = async (req, res) => {
   try {
-    const page = Math.max(parseInt(req.query.page) || 1, 1);
-    const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
-    const search = req.query.search?.trim();
-
-    const filter = { isActive: true };
-
-    if (search) {
-      // escapamos los caracteres especiales para que el regex no rompa
-      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const regex = new RegExp(escaped, "i");
-
-      filter.$or = [
-        { title: regex },
-        { description: regex },
-        { location: regex },
-      ];
-    }
+    const { page, limit, skip } = parsePagination(req.query);
+    const filter = buildEventFilter(req.query);
 
     const [total, events] = await Promise.all([
       Event.countDocuments(filter),
-      Event.find(filter).skip((page - 1) * limit).limit(limit),
+      Event.find(filter).skip(skip).limit(limit),
     ]);
 
     return res.status(200).json({
