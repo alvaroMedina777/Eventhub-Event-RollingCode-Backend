@@ -20,8 +20,24 @@ const corsOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
   .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
+const isExternalHttpsOrigin = (origin) => {
+  try {
+    const { protocol, hostname } = new URL(origin);
+    return (
+      protocol === "https:" &&
+      hostname !== "localhost" &&
+      hostname !== "127.0.0.1"
+    );
+  } catch {
+    return false;
+  }
+};
+
+const usesCrossSiteCookies =
+  isProduction || corsOrigins.some(isExternalHttpsOrigin);
+
 const cookieSameSite = (
-  process.env.COOKIE_SAMESITE || (isProduction ? "none" : "lax")
+  process.env.COOKIE_SAMESITE || (usesCrossSiteCookies ? "none" : "lax")
 ).toLowerCase();
 
 export const env = {
@@ -34,5 +50,5 @@ export const env = {
   cookieSameSite,
   cookieSecure: process.env.COOKIE_SECURE
     ? process.env.COOKIE_SECURE === "true"
-    : isProduction,
+    : usesCrossSiteCookies,
 };
