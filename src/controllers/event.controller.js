@@ -2,6 +2,15 @@ import Event from "../models/Event.js";
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const SORT_FIELDS = new Set(["date", "price", "title", "createdAt"]);
+
+const buildEventSort = (query) => {
+  const field = SORT_FIELDS.has(query.sort) ? query.sort : "date";
+  const direction = query.order === "desc" ? -1 : 1;
+
+  return { [field]: direction, _id: 1 };
+};
+
 const parseOptionalNumber = (value) => {
   if (value === undefined || value === "") return undefined;
 
@@ -130,7 +139,10 @@ export const getEvents = async (req, res) => {
 
     const [total, events] = await Promise.all([
       Event.countDocuments(filter),
-      Event.find(filter).skip(skip).limit(limit),
+      Event.find(filter)
+        .sort(buildEventSort(req.query))
+        .skip(skip)
+        .limit(limit),
     ]);
 
     return res.status(200).json({
