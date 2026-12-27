@@ -2,6 +2,26 @@ import Event from "../models/Event.js";
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const parseOptionalNumber = (value) => {
+  if (value === undefined || value === "") return undefined;
+
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
+};
+
+const parseFilterDate = (value, endOfDay = false) => {
+  if (!value) return undefined;
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+
+  if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    date.setUTCHours(23, 59, 59, 999);
+  }
+
+  return date;
+};
+
 const parsePagination = (query) => {
   const page = Math.max(Number.parseInt(query.page, 10) || 1, 1);
   const limit = Math.min(
@@ -29,6 +49,24 @@ const buildEventFilter = (query) => {
 
   if (category) {
     filter.category = new RegExp(`^${escapeRegex(category)}$`, "i");
+  }
+
+  const minPrice = parseOptionalNumber(query.minPrice);
+  const maxPrice = parseOptionalNumber(query.maxPrice);
+
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.price = {};
+    if (minPrice !== undefined) filter.price.$gte = minPrice;
+    if (maxPrice !== undefined) filter.price.$lte = maxPrice;
+  }
+
+  const dateFrom = parseFilterDate(query.dateFrom);
+  const dateTo = parseFilterDate(query.dateTo, true);
+
+  if (dateFrom || dateTo) {
+    filter.date = {};
+    if (dateFrom) filter.date.$gte = dateFrom;
+    if (dateTo) filter.date.$lte = dateTo;
   }
 
   return filter;
