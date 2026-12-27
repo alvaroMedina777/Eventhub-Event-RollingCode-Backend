@@ -15,6 +15,7 @@ const parsePagination = (query) => {
 const buildEventFilter = (query) => {
   const filter = { isActive: true };
   const search = query.search?.trim();
+  const category = query.category?.trim();
 
   if (search) {
     const regex = new RegExp(escapeRegex(search), "i");
@@ -24,6 +25,10 @@ const buildEventFilter = (query) => {
       { description: regex },
       { location: regex },
     ];
+  }
+
+  if (category) {
+    filter.category = new RegExp(`^${escapeRegex(category)}$`, "i");
   }
 
   return filter;
