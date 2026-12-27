@@ -1,6 +1,11 @@
 import { rateLimit } from "express-rate-limit";
 
-const createLimiter = ({ windowMs, limit, message, skipSuccessfulRequests = false }) =>
+const createLimiter = ({
+  windowMs,
+  limit,
+  message,
+  skipSuccessfulRequests = false,
+}) =>
   rateLimit({
     windowMs,
     limit,

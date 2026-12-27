@@ -3,6 +3,8 @@ import { sendVerificationEmail } from "./mail.service.js";
 import { generateToken } from "../utils/jwt.js";
 import { AppError } from "../utils/AppError.js";
 
+const INVALID_CREDENTIALS_MESSAGE = "Email o contraseña incorrectos";
+
 export const registerUser = async ({ username, email, password }) => {
   const user = new User({ username, email, password });
   const verificationCode = user.generateVerificationCode();
@@ -41,12 +43,12 @@ export const loginUser = async ({ email, password }) => {
   const user = await User.findOne({ email });
 
   if (!user) {
-    throw new AppError("Email o contraseña incorrectos", 401);
+    throw new AppError(INVALID_CREDENTIALS_MESSAGE, 401);
   }
 
   const isPasswordValid = await user.comparePassword(password);
   if (!isPasswordValid) {
-    throw new AppError("Email o contraseña incorrectos", 401);
+    throw new AppError(INVALID_CREDENTIALS_MESSAGE, 401);
   }
 
   if (!user.emailVerified) {

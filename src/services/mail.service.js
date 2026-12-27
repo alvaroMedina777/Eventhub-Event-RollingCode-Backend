@@ -1,16 +1,15 @@
 import { transporter } from "../config/nodemailer.js";
 
+const HTML_ENTITIES = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
 const escapeHtml = (value = "") =>
-  String(value).replace(/[&<>"']/g, (char) => {
-    const entities = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-    return entities[char];
-  });
+  String(value).replace(/[&<>"']/g, (char) => HTML_ENTITIES[char]);
 
 export const sendVerificationEmail = async (email, username, verificationCode) => {
   const safeUsername = escapeHtml(username);

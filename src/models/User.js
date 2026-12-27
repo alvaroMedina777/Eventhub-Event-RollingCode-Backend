@@ -3,6 +3,9 @@ import bcrypt from "bcryptjs";
 import { randomInt } from "node:crypto";
 import { ROLES } from "../config/roles.js";
 
+export const SAFE_USER_FIELDS =
+  "-password -verificationCode -verificationCodeExpires -__v";
+
 const UserSchema = new Schema(
   {
     username: {

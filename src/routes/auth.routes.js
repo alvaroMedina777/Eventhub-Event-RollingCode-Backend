@@ -37,7 +37,12 @@ router.post(
   handleValidationErrors,
   login,
 );
-router.post("/verify-email", verifyEmailLimiter, verifyEmailValidation(), verifyEmail);
+router.post(
+  "/verify-email",
+  verifyEmailLimiter,
+  verifyEmailValidation(),
+  verifyEmail,
+);
 router.get("/me", authenticate, getMe);
 router.post("/logout", logout);
 

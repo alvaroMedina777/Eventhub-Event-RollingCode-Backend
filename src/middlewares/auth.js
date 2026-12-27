@@ -1,7 +1,5 @@
-import User from "../models/User.js";
+import User, { SAFE_USER_FIELDS } from "../models/User.js";
 import { verifyToken } from "../utils/jwt.js";
-
-const SAFE_USER_FIELDS = "-password -verificationCode -verificationCodeExpires -__v";
 
 export const authenticate = async (req, res, next) => {
   try {
