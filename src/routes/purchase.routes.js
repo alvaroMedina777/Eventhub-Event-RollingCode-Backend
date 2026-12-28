@@ -5,6 +5,7 @@ import {
   getPurchases,
 } from "../controllers/purchase.controller.js";
 import { authenticate } from "../middlewares/auth.js";
+import { writeLimiter } from "../middlewares/rateLimit.js";
 import {
   createPurchaseValidators,
   purchaseIdValidator,
@@ -15,6 +16,7 @@ const router = Router();
 
 router.post(
   "/",
+  writeLimiter,
   authenticate,
   createPurchaseValidators,
   handleValidationErrors,
@@ -23,6 +25,7 @@ router.post(
 router.get("/me", authenticate, getPurchases);
 router.patch(
   "/:id/cancel",
+  writeLimiter,
   authenticate,
   purchaseIdValidator,
   handleValidationErrors,

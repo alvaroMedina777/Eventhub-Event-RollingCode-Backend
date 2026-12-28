@@ -8,6 +8,7 @@ import userRoutes from "./src/routes/user.routes.js";
 import eventRoutes from "./src/routes/event.routes.js";
 import purchaseRoutes from "./src/routes/purchase.routes.js";
 import { errorHandler, notFound } from "./src/middlewares/errorHandler.js";
+import { apiLimiter } from "./src/middlewares/rateLimit.js";
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.get("/api/health", (req, res) => {
   return res.status(200).json({ ok: true, message: "API activa" });
 });
 
+app.use("/api", apiLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/events", eventRoutes);

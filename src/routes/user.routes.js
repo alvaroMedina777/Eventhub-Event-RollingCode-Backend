@@ -7,6 +7,7 @@ import {
 } from "../controllers/user.controller.js";
 import { authenticate } from "../middlewares/auth.js";
 import { authorizeRoles } from "../middlewares/authorize.js";
+import { writeLimiter } from "../middlewares/rateLimit.js";
 import { ROLES } from "../config/roles.js";
 import {
   userIdValidator,
@@ -28,6 +29,7 @@ router.get(
 );
 router.patch(
   "/profile",
+  writeLimiter,
   authenticate,
   updateProfileValidators,
   handleValidationErrors,
@@ -35,6 +37,7 @@ router.patch(
 );
 router.patch(
   "/:id/role",
+  writeLimiter,
   authenticate,
   authorizeRoles(ROLES.SUPERADMIN),
   userIdValidator,

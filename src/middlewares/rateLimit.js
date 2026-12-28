@@ -20,6 +20,18 @@ const createLimiter = ({
     },
   });
 
+export const apiLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  message: "Demasiadas solicitudes. Intentá nuevamente más tarde.",
+});
+
+export const writeLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  message: "Demasiadas solicitudes de escritura. Intentá nuevamente más tarde.",
+});
+
 export const loginLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 10,
