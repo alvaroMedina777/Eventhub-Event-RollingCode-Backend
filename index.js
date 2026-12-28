@@ -9,20 +9,10 @@ import eventRoutes from "./src/routes/event.routes.js";
 import purchaseRoutes from "./src/routes/purchase.routes.js";
 import { errorHandler, notFound } from "./src/middlewares/errorHandler.js";
 import { apiLimiter } from "./src/middlewares/rateLimit.js";
+import { verifyOrigin } from "./src/middlewares/verifyOrigin.js";
+import { isAllowedOrigin } from "./src/utils/origin.js";
 
 const app = express();
-
-const isAllowedOrigin = (origin) => {
-  if (!origin) return true;
-
-  const normalized = origin.replace(/\/+$/, "");
-  if (env.corsOrigins.includes(normalized)) return true;
-
-  return (
-    !env.isProduction &&
-    /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(normalized)
-  );
-};
 
 app.set("trust proxy", 1);
 app.use(
@@ -39,6 +29,7 @@ app.use(
 );
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
+app.use(verifyOrigin);
 
 app.get("/api/health", (req, res) => {
   return res.status(200).json({ ok: true, message: "API activa" });
