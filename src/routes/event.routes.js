@@ -14,6 +14,7 @@ import { ROLES } from "../config/roles.js";
 import {
   createEventValidators,
   updateEventValidators,
+  getEventsValidators,
   handleValidationErrors,
 } from "../middlewares/validators.js";
 
@@ -30,7 +31,7 @@ router.post(
 );
 
 // listado y detalle públicos
-router.get("/", getEvents);
+router.get("/", getEventsValidators, handleValidationErrors, getEvents);
 router.get("/organizer/:id", getEventsByOrganizer);
 router.get("/:id", getEventById);
 

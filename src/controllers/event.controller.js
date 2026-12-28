@@ -145,11 +145,16 @@ export const getEvents = async (req, res) => {
         .limit(limit),
     ]);
 
+    const pages = Math.ceil(total / limit);
+
     return res.status(200).json({
       ok: true,
       total,
       page,
-      pages: Math.ceil(total / limit),
+      limit,
+      pages,
+      hasNextPage: page < pages,
+      hasPrevPage: page > 1,
       events,
     });
   } catch (error) {

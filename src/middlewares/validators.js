@@ -1,6 +1,67 @@
 
-import { validationResult, check, body } from "express-validator";
+import { validationResult, check, body, query } from "express-validator";
 import User from "../models/User.js";
+
+export const getEventsValidators = [
+  query("page")
+    .optional({ values: "falsy" })
+    .isInt({ min: 1 })
+    .withMessage("La página debe ser un entero mayor a 0"),
+  query("limit")
+    .optional({ values: "falsy" })
+    .isInt({ min: 1, max: 50 })
+    .withMessage("El límite debe ser un entero entre 1 y 50"),
+  query("search")
+    .optional({ values: "falsy" })
+    .isString()
+    .withMessage("La búsqueda debe ser un texto")
+    .bail()
+    .trim(),
+  query("category")
+    .optional({ values: "falsy" })
+    .isString()
+    .withMessage("La categoría debe ser un texto")
+    .bail()
+    .trim(),
+  query("minPrice")
+    .optional({ values: "falsy" })
+    .isFloat({ min: 0 })
+    .withMessage("El precio mínimo debe ser un número mayor o igual a 0"),
+  query("maxPrice")
+    .optional({ values: "falsy" })
+    .isFloat({ min: 0 })
+    .withMessage("El precio máximo debe ser un número mayor o igual a 0")
+    .bail()
+    .custom((value, { req }) => {
+      if (!req.query.minPrice) return true;
+      return Number(value) >= Number(req.query.minPrice);
+    })
+    .withMessage("El precio máximo no puede ser menor que el mínimo"),
+  query("dateFrom")
+    .optional({ values: "falsy" })
+    .isISO8601()
+    .withMessage("La fecha inicial debe tener un formato válido"),
+  query("dateTo")
+    .optional({ values: "falsy" })
+    .isISO8601()
+    .withMessage("La fecha final debe tener un formato válido")
+    .bail()
+    .custom((value, { req }) => {
+      if (!req.query.dateFrom) return true;
+      return (
+        new Date(value).getTime() >= new Date(req.query.dateFrom).getTime()
+      );
+    })
+    .withMessage("La fecha final no puede ser anterior a la inicial"),
+  query("sort")
+    .optional({ values: "falsy" })
+    .isIn(["date", "price", "title", "createdAt"])
+    .withMessage("El ordenamiento debe ser date, price, title o createdAt"),
+  query("order")
+    .optional({ values: "falsy" })
+    .isIn(["asc", "desc"])
+    .withMessage("El sentido del ordenamiento debe ser asc o desc"),
+];
 
 //preguntar si hay errores y mostrar un mapeo de todos los errores encontrados
 export const handleValidationErrors = (req, res, next) => {
