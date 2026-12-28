@@ -1,6 +1,7 @@
 
-import { validationResult, check, body, query } from "express-validator";
+import { validationResult, check, body, param, query } from "express-validator";
 import User from "../models/User.js";
+import { ROLES } from "../config/roles.js";
 
 export const getEventsValidators = [
   query("page")
@@ -61,6 +62,43 @@ export const getEventsValidators = [
     .optional({ values: "falsy" })
     .isIn(["asc", "desc"])
     .withMessage("El sentido del ordenamiento debe ser asc o desc"),
+];
+
+export const eventIdValidator = param("id")
+  .isMongoId()
+  .withMessage("ID de evento inválido");
+
+export const organizerIdValidator = param("id")
+  .isMongoId()
+  .withMessage("ID de organizador inválido");
+
+export const userIdValidator = param("id")
+  .isMongoId()
+  .withMessage("ID de usuario inválido");
+
+export const purchaseIdValidator = param("id")
+  .isMongoId()
+  .withMessage("ID de compra inválido");
+
+export const updateProfileValidators = [
+  body("username")
+    .isString()
+    .withMessage("El nombre de usuario debe ser un texto")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("El nombre de usuario es obligatorio")
+    .bail()
+    .isLength({ max: 30 })
+    .withMessage("El nombre de usuario no puede superar los 30 caracteres"),
+];
+
+export const changeRoleValidators = [
+  body("role")
+    .isIn(Object.values(ROLES))
+    .withMessage(
+      `Rol inválido. Valores permitidos: ${Object.values(ROLES).join(", ")}`,
+    ),
 ];
 
 //preguntar si hay errores y mostrar un mapeo de todos los errores encontrados

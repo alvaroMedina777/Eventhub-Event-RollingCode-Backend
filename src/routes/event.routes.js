@@ -15,6 +15,8 @@ import {
   createEventValidators,
   updateEventValidators,
   getEventsValidators,
+  eventIdValidator,
+  organizerIdValidator,
   handleValidationErrors,
 } from "../middlewares/validators.js";
 
@@ -32,14 +34,20 @@ router.post(
 
 // listado y detalle públicos
 router.get("/", getEventsValidators, handleValidationErrors, getEvents);
-router.get("/organizer/:id", getEventsByOrganizer);
-router.get("/:id", getEventById);
+router.get(
+  "/organizer/:id",
+  organizerIdValidator,
+  handleValidationErrors,
+  getEventsByOrganizer,
+);
+router.get("/:id", eventIdValidator, handleValidationErrors, getEventById);
 
 // actualizar y desactivar: solo el dueño o superadmin
 router.patch(
   "/:id",
   authenticate,
   authorizeRoles(ROLES.ORGANIZADOR, ROLES.SUPERADMIN),
+  eventIdValidator,
   updateEventValidators,
   handleValidationErrors,
   isEventOwner,
@@ -49,6 +57,8 @@ router.delete(
   "/:id",
   authenticate,
   authorizeRoles(ROLES.ORGANIZADOR, ROLES.SUPERADMIN),
+  eventIdValidator,
+  handleValidationErrors,
   isEventOwner,
   deleteEvent,
 );

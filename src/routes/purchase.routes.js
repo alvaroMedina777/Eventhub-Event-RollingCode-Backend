@@ -7,6 +7,7 @@ import {
 import { authenticate } from "../middlewares/auth.js";
 import {
   createPurchaseValidators,
+  purchaseIdValidator,
   handleValidationErrors,
 } from "../middlewares/validators.js";
 
@@ -20,6 +21,12 @@ router.post(
   createPurchase,
 );
 router.get("/me", authenticate, getPurchases);
-router.patch("/:id/cancel", authenticate, cancelPurchase);
+router.patch(
+  "/:id/cancel",
+  authenticate,
+  purchaseIdValidator,
+  handleValidationErrors,
+  cancelPurchase,
+);
 
 export default router;
