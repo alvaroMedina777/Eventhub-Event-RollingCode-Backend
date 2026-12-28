@@ -19,6 +19,13 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({
+      ok: false,
+      message: "El cuerpo de la solicitud es demasiado grande",
+    });
+  }
+
   if (err instanceof AppError) {
     return res.status(err.status).json({
       ok: false,
@@ -48,9 +55,15 @@ export const errorHandler = (err, req, res, next) => {
   }
 
   if (err?.code === 11000) {
+    const field = Object.keys(err.keyPattern || {})[0];
+    const messages = {
+      email: "El email ya está registrado",
+      username: "El nombre de usuario ya está en uso",
+    };
+
     return res.status(409).json({
       ok: false,
-      message: "El valor ya está en uso",
+      message: messages[field] || "El valor ya está en uso",
     });
   }
 

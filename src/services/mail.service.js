@@ -24,6 +24,4 @@ export const sendVerificationEmail = async (email, username, verificationCode) =
       <p>Este código expira en 15 minutos.</p>
       <p>Si no creaste una cuenta en nuestra app, ignora este email.</p>`,
   });
-
-  console.log(`Email de verificación enviado a ${email}`);
 };

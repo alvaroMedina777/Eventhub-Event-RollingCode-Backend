@@ -27,7 +27,10 @@ export const registerUser = async ({ username, email, password }) => {
     await sendVerificationEmail(email, username, verificationCode);
   } catch (error) {
     await User.deleteOne({ _id: user._id });
-    console.error("No se pudo enviar el email de verificación:", error.message);
+    console.error(
+      "No se pudo enviar el email de verificación:",
+      error.code || error.name,
+    );
     throw new AppError(
       "No se pudo enviar el correo de verificación. Intentá de nuevo.",
       503,
