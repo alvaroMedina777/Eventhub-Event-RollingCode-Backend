@@ -119,6 +119,32 @@ export const handleValidationErrors = (req, res, next) => {
   next();
 };
 
+const isValidImage = (value) => {
+  if (typeof value !== "string") return false;
+
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+const imageValidators = () =>
+  check("image")
+    .optional()
+    .isString()
+    .withMessage("La imagen debe ser un texto")
+    .bail()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage("La imagen no puede superar los 500 caracteres")
+    .bail()
+    .custom(isValidImage)
+    .withMessage("La imagen debe ser una URL válida o una ruta relativa");
+
 // validaciones para crear un evento
 export const createEventValidators = [
   check("title")
@@ -167,13 +193,7 @@ export const createEventValidators = [
     .trim()
     .isLength({ max: 60 })
     .withMessage("La categoría no puede superar los 60 caracteres"),
-  check("image")
-    .optional()
-    .isLength({ max: 500 })
-    .withMessage("La imagen no puede superar los 500 caracteres")
-    .bail()
-    .isURL()
-    .withMessage("La imagen debe ser una URL válida"),
+  imageValidators(),
 ];
 
 // validaciones para actualizar: todos los campos son opcionales
@@ -227,13 +247,7 @@ export const updateEventValidators = [
     .trim()
     .isLength({ max: 60 })
     .withMessage("La categoría no puede superar los 60 caracteres"),
-  check("image")
-    .optional()
-    .isLength({ max: 500 })
-    .withMessage("La imagen no puede superar los 500 caracteres")
-    .bail()
-    .isURL()
-    .withMessage("La imagen debe ser una URL válida"),
+  imageValidators(),
   check("isActive")
     .optional()
     .isBoolean()
