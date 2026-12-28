@@ -17,13 +17,17 @@ export const getEventsValidators = [
     .isString()
     .withMessage("La búsqueda debe ser un texto")
     .bail()
-    .trim(),
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage("La búsqueda no puede superar los 100 caracteres"),
   query("category")
     .optional({ values: "falsy" })
     .isString()
     .withMessage("La categoría debe ser un texto")
     .bail()
-    .trim(),
+    .trim()
+    .isLength({ max: 60 })
+    .withMessage("La categoría no puede superar los 60 caracteres"),
   query("minPrice")
     .optional({ values: "falsy" })
     .isFloat({ min: 0 })
@@ -116,8 +120,19 @@ export const handleValidationErrors = (req, res, next) => {
 
 // validaciones para crear un evento
 export const createEventValidators = [
-  check("title").trim().notEmpty().withMessage("El título es obligatorio"),
-  check("description").optional().isString().trim(),
+  check("title")
+    .trim()
+    .notEmpty()
+    .withMessage("El título es obligatorio")
+    .bail()
+    .isLength({ max: 120 })
+    .withMessage("El título no puede superar los 120 caracteres"),
+  check("description")
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage("La descripción no puede superar los 2000 caracteres"),
   check("date")
     .notEmpty()
     .withMessage("La fecha es obligatoria")
@@ -128,7 +143,10 @@ export const createEventValidators = [
   check("location")
     .trim()
     .notEmpty()
-    .withMessage("La ubicación es obligatoria"),
+    .withMessage("La ubicación es obligatoria")
+    .bail()
+    .isLength({ max: 150 })
+    .withMessage("La ubicación no puede superar los 150 caracteres"),
   check("price")
     .optional()
     .isFloat({ min: 0 })
@@ -142,9 +160,17 @@ export const createEventValidators = [
     .withMessage("Las entradas disponibles no pueden ser negativas")
     .custom((value, { req }) => Number(value) <= Number(req.body.capacity))
     .withMessage("Las entradas disponibles no pueden superar la capacidad"),
-  check("category").optional().isString().trim(),
+  check("category")
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ max: 60 })
+    .withMessage("La categoría no puede superar los 60 caracteres"),
   check("image")
     .optional()
+    .isLength({ max: 500 })
+    .withMessage("La imagen no puede superar los 500 caracteres")
+    .bail()
     .isURL()
     .withMessage("La imagen debe ser una URL válida"),
 ];
@@ -155,8 +181,16 @@ export const updateEventValidators = [
     .optional()
     .trim()
     .notEmpty()
-    .withMessage("El título no puede estar vacío"),
-  check("description").optional().isString().trim(),
+    .withMessage("El título no puede estar vacío")
+    .bail()
+    .isLength({ max: 120 })
+    .withMessage("El título no puede superar los 120 caracteres"),
+  check("description")
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ max: 2000 })
+    .withMessage("La descripción no puede superar los 2000 caracteres"),
   check("date")
     .optional()
     .isISO8601()
@@ -165,7 +199,10 @@ export const updateEventValidators = [
     .optional()
     .trim()
     .notEmpty()
-    .withMessage("La ubicación no puede estar vacía"),
+    .withMessage("La ubicación no puede estar vacía")
+    .bail()
+    .isLength({ max: 150 })
+    .withMessage("La ubicación no puede superar los 150 caracteres"),
   check("price")
     .optional()
     .isFloat({ min: 0 })
@@ -183,9 +220,17 @@ export const updateEventValidators = [
       return Number(value) <= Number(req.body.capacity);
     })
     .withMessage("Las entradas disponibles no pueden superar la capacidad"),
-  check("category").optional().isString().trim(),
+  check("category")
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ max: 60 })
+    .withMessage("La categoría no puede superar los 60 caracteres"),
   check("image")
     .optional()
+    .isLength({ max: 500 })
+    .withMessage("La imagen no puede superar los 500 caracteres")
+    .bail()
     .isURL()
     .withMessage("La imagen debe ser una URL válida"),
   check("isActive")
@@ -203,6 +248,9 @@ export const registerValidation = () => [
     .trim()
     .notEmpty()
     .withMessage("El nombre de usuario no puede estar vacío")
+    .bail()
+    .isLength({ max: 30 })
+    .withMessage("El nombre de usuario no puede superar los 30 caracteres")
     .bail()
     .custom(async (value) => {
       const user = await User.findOne({ username: value });
