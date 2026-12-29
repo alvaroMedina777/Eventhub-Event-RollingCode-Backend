@@ -1,42 +1,39 @@
-import User from "../models/User.js";
+import User, { SAFE_USER_FIELDS } from "../models/User.js";
 import { verifyToken } from "../utils/jwt.js";
 
 export const authenticate = async (req, res, next) => {
-    try {
-        const token = req.cookies?.token;
+  try {
+    const token = req.cookies?.token;
 
-        if (!token) {
-            return res.status(401).json({
-                ok: false,
-                message: "La autenticación es requerida. Por favor envia un token"
-         });
-        }
-
-        let decoded;
-        try {
-            decoded = verifyToken(token);
-        } catch (error) {
-            return res.status(401).json({
-                ok: false,
-                message: "Token inválido o expirado",
-            });
-        }
-
-        const user = await User.findById(decoded.userId).select("-password");
-
-        if (!user) {
-        return res.status(401).json({
-            ok: false,
-            message: "Usuario no encontrado",
-            });
-        }
-        //guardamos el usuario
-        req.user = user;
-        next();
-    } catch (error) {
-        return res.status(500).json({
-            ok: false,
-            message: error.message,
-        });
+    if (!token) {
+      return res.status(401).json({
+        ok: false,
+        message: "La autenticación es requerida. Por favor envia un token",
+      });
     }
+
+    let decoded;
+    try {
+      decoded = verifyToken(token);
+    } catch {
+      return res.status(401).json({
+        ok: false,
+        message: "Token inválido o expirado",
+      });
+    }
+
+    const user = await User.findById(decoded.userId).select(SAFE_USER_FIELDS);
+
+    if (!user) {
+      return res.status(401).json({
+        ok: false,
+        message: "Usuario no encontrado",
+      });
+    }
+
+    req.user = user;
+    next();
+  } catch (error) {
+    next(error);
+  }
 };

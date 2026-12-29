@@ -1,244 +1,217 @@
 import Event from "../models/Event.js";
+import { AppError } from "../utils/AppError.js";
 
-//crear evento
-export const createEvent = async (req, res) => {
-  try {
-    const {
-      title,
-      description,
-      date,
-      location,
-      price,
-      capacity,
-      availableTickets,
-      image,
-      category,
-    } = req.body;
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    const event = new Event({
-      title,
-      description,
-      date,
-      location,
-      price,
-      capacity,
-      availableTickets,
-      image,
-      category,
-      createdBy: req.user._id,
-    });
+const SORT_FIELDS = new Set(["date", "price", "title", "createdAt"]);
 
-    await event.save();
+const UPDATABLE_FIELDS = [
+  "title",
+  "description",
+  "date",
+  "location",
+  "price",
+  "capacity",
+  "availableTickets",
+  "image",
+  "category",
+];
 
-    return res.status(201).json({
-      ok: true,
-      message: "Evento creado correctamente",
-      event,
-    });
-  } catch (error) {
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        ok: false,
-        message: "Los datos del evento son inválidos",
-      });
-    }
+const buildEventSort = (query) => {
+  const field = SORT_FIELDS.has(query.sort) ? query.sort : "date";
+  const direction = query.order === "desc" ? -1 : 1;
 
-    return res.status(500).json({
-      ok: false,
-      message: "Error al crear el evento",
-    });
-  }
+  return { [field]: direction, _id: 1 };
 };
 
-//listar eventos activos con paginación y búsqueda global
-export const getEvents = async (req, res) => {
-  try {
-    const page = Math.max(parseInt(req.query.page) || 1, 1);
-    const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
-    const search = req.query.search?.trim();
+const parseOptionalNumber = (value) => {
+  if (value === undefined || value === "") return undefined;
 
-    const filter = { isActive: true };
-
-    if (search) {
-      // escapamos los caracteres especiales para que el regex no rompa
-      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const regex = new RegExp(escaped, "i");
-
-      filter.$or = [
-        { title: regex },
-        { description: regex },
-        { location: regex },
-      ];
-    }
-
-    const [total, events] = await Promise.all([
-      Event.countDocuments(filter),
-      Event.find(filter).skip((page - 1) * limit).limit(limit),
-    ]);
-
-    return res.status(200).json({
-      ok: true,
-      total,
-      page,
-      pages: Math.ceil(total / limit),
-      events,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      ok: false,
-      message: "Error al obtener los eventos",
-    });
-  }
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
 };
 
-//obtener un evento por id
-export const getEventById = async (req, res) => {
-  try {
-    const event = await Event.findById(req.params.id);
+const parseFilterDate = (value, endOfDay = false) => {
+  if (!value) return undefined;
 
-    if (!event || !event.isActive) {
-      return res.status(404).json({
-        ok: false,
-        message: "Evento no encontrado",
-      });
-    }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
 
-    return res.status(200).json({
-      ok: true,
-      event,
-    });
-  } catch (error) {
-    if (error.name === "CastError") {
-      return res.status(400).json({
-        ok: false,
-        message: "ID de evento inválido",
-      });
-    }
-
-    return res.status(500).json({
-      ok: false,
-      message: "Error al obtener el evento",
-    });
+  if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    date.setUTCHours(23, 59, 59, 999);
   }
+
+  return date;
 };
 
-//actualizar evento
-export const updateEvent = async (req, res) => {
-  try {
-    const event = req.event || (await Event.findById(req.params.id));
+const parsePagination = (query) => {
+  const page = Math.max(Number.parseInt(query.page, 10) || 1, 1);
+  const limit = Math.min(
+    Math.max(Number.parseInt(query.limit, 10) || 10, 1),
+    50,
+  );
 
-    if (!event) {
-      return res.status(404).json({
-        ok: false,
-        message: "Evento no encontrado",
-      });
-    }
+  return { page, limit, skip: (page - 1) * limit };
+};
 
-    const fields = [
-      "title",
-      "description",
-      "date",
-      "location",
-      "price",
-      "capacity",
-      "availableTickets",
-      "image",
-      "category",
+const buildEventFilter = (query) => {
+  const filter = { isActive: true };
+  const search = query.search?.trim();
+  const category = query.category?.trim();
+
+  if (search) {
+    const regex = new RegExp(escapeRegex(search), "i");
+
+    filter.$or = [
+      { title: regex },
+      { description: regex },
+      { location: regex },
     ];
-
-    fields.forEach((field) => {
-      if (req.body[field] !== undefined) {
-        event[field] = req.body[field];
-      }
-    });
-
-    await event.save();
-
-    return res.status(200).json({
-      ok: true,
-      message: "Evento actualizado correctamente",
-      event,
-    });
-  } catch (error) {
-    if (error.name === "CastError") {
-      return res.status(400).json({
-        ok: false,
-        message: "ID de evento inválido",
-      });
-    }
-
-    if (error.name === "ValidationError") {
-      return res.status(400).json({
-        ok: false,
-        message: "Los datos del evento son inválidos",
-      });
-    }
-
-    return res.status(500).json({
-      ok: false,
-      message: "Error al actualizar el evento",
-    });
   }
+
+  if (category) {
+    filter.category = new RegExp(`^${escapeRegex(category)}$`, "i");
+  }
+
+  const minPrice = parseOptionalNumber(query.minPrice);
+  const maxPrice = parseOptionalNumber(query.maxPrice);
+
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.price = {};
+    if (minPrice !== undefined) filter.price.$gte = minPrice;
+    if (maxPrice !== undefined) filter.price.$lte = maxPrice;
+  }
+
+  const dateFrom = parseFilterDate(query.dateFrom);
+  const dateTo = parseFilterDate(query.dateTo, true);
+
+  if (dateFrom || dateTo) {
+    filter.date = {};
+    if (dateFrom) filter.date.$gte = dateFrom;
+    if (dateTo) filter.date.$lte = dateTo;
+  }
+
+  return filter;
 };
 
-//desactivar evento
+export const createEvent = async (req, res) => {
+  const {
+    title,
+    description,
+    date,
+    location,
+    price,
+    capacity,
+    availableTickets,
+    image,
+    category,
+  } = req.body;
+
+  const event = new Event({
+    title,
+    description,
+    date,
+    location,
+    price,
+    capacity,
+    availableTickets,
+    image,
+    category,
+    createdBy: req.user._id,
+  });
+
+  await event.save();
+
+  return res.status(201).json({
+    ok: true,
+    message: "Evento creado correctamente",
+    event,
+  });
+};
+
+export const getEvents = async (req, res) => {
+  const { page, limit, skip } = parsePagination(req.query);
+  const filter = buildEventFilter(req.query);
+
+  const [total, events] = await Promise.all([
+    Event.countDocuments(filter),
+    Event.find(filter).sort(buildEventSort(req.query)).skip(skip).limit(limit),
+  ]);
+
+  const pages = Math.ceil(total / limit);
+
+  return res.status(200).json({
+    ok: true,
+    total,
+    page,
+    limit,
+    pages,
+    hasNextPage: page < pages,
+    hasPrevPage: page > 1,
+    events,
+  });
+};
+
+export const getEventById = async (req, res) => {
+  const event = await Event.findById(req.params.id);
+
+  if (!event || !event.isActive) {
+    throw new AppError("Evento no encontrado", 404);
+  }
+
+  return res.status(200).json({
+    ok: true,
+    event,
+  });
+};
+
+export const updateEvent = async (req, res) => {
+  const event = req.event;
+
+  if (!event) {
+    throw new AppError("Evento no encontrado", 404);
+  }
+
+  UPDATABLE_FIELDS.forEach((field) => {
+    if (req.body[field] !== undefined) {
+      event[field] = req.body[field];
+    }
+  });
+
+  await event.save();
+
+  return res.status(200).json({
+    ok: true,
+    message: "Evento actualizado correctamente",
+    event,
+  });
+};
+
 export const deleteEvent = async (req, res) => {
-  try {
-    const event = req.event || (await Event.findById(req.params.id));
+  const event = req.event;
 
-    if (!event) {
-      return res.status(404).json({
-        ok: false,
-        message: "Evento no encontrado",
-      });
-    }
-
-    event.isActive = false;
-    await event.save();
-
-    return res.status(200).json({
-      ok: true,
-      message: "Evento desactivado correctamente",
-      event,
-    });
-  } catch (error) {
-    if (error.name === "CastError") {
-      return res.status(400).json({
-        ok: false,
-        message: "ID de evento inválido",
-      });
-    }
-
-    return res.status(500).json({
-      ok: false,
-      message: "Error al desactivar el evento",
-    });
+  if (!event) {
+    throw new AppError("Evento no encontrado", 404);
   }
+
+  event.isActive = false;
+  await event.save();
+
+  return res.status(200).json({
+    ok: true,
+    message: "Evento desactivado correctamente",
+    event,
+  });
 };
 
-//listar eventos activos de un organizador
 export const getEventsByOrganizer = async (req, res) => {
-  try {
-    const events = await Event.find({
-      createdBy: req.params.id,
-      isActive: true,
-    });
+  const events = await Event.find({
+    createdBy: req.params.id,
+    isActive: true,
+  });
 
-    return res.status(200).json({
-      ok: true,
-      events,
-    });
-  } catch (error) {
-    if (error.name === "CastError") {
-      return res.status(400).json({
-        ok: false,
-        message: "ID de organizador inválido",
-      });
-    }
-
-    return res.status(500).json({
-      ok: false,
-      message: "Error al obtener los eventos del organizador",
-    });
-  }
+  return res.status(200).json({
+    ok: true,
+    events,
+  });
 };

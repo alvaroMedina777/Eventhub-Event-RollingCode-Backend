@@ -1,6 +1,10 @@
 import { Schema, model } from "mongoose";
 import bcrypt from "bcryptjs";
+import { randomInt } from "node:crypto";
 import { ROLES } from "../config/roles.js";
+
+export const SAFE_USER_FIELDS =
+  "-password -verificationCode -verificationCodeExpires -__v";
 
 const UserSchema = new Schema(
   {
@@ -23,7 +27,7 @@ const UserSchema = new Schema(
     },
     role: {
       type: String,
-      enum: Object.values(ROLES), // -> usa los values de cliente, superAdmin y organizador.
+      enum: Object.values(ROLES),
       default: ROLES.CLIENTE,
     },
     emailVerified: {
@@ -42,28 +46,34 @@ const UserSchema = new Schema(
   },
 );
 
-//Hasheo de contraseña
 UserSchema.pre("save", async function () {
   if (!this.isModified("password")) {
     return;
   }
 
-  const salt = bcrypt.genSaltSync(10);
-  this.password = bcrypt.hashSync(this.password, salt);
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
-//generar código de verificación
 UserSchema.methods.generateVerificationCode = function () {
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const code = randomInt(100000, 1000000).toString();
   this.emailVerified = false;
   this.verificationCode = code;
-  this.verificationCodeExpires = Date.now() + 15 * 60 * 1000; //son 15 minutos
+  this.verificationCodeExpires = Date.now() + 15 * 60 * 1000;
   return code;
 };
 
-//metodo para comparar la contraseña ingresada
 UserSchema.methods.comparePassword = async function (password) {
-  return bcrypt.compareSync(password, this.password);
+  return bcrypt.compare(password, this.password);
 };
+
+UserSchema.set("toJSON", {
+  transform: (doc, ret) => {
+    delete ret.password;
+    delete ret.verificationCode;
+    delete ret.verificationCodeExpires;
+    delete ret.__v;
+    return ret;
+  },
+});
 
 export default model("User", UserSchema);
