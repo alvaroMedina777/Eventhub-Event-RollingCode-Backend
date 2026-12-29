@@ -380,3 +380,32 @@ export const createPurchaseValidators = [
     .withMessage("La cantidad debe ser un número entero mayor a 0")
     .toInt(),
 ];
+
+//validar tipo de archivo de imagen para subir a cloudinary
+export const validateImageFile = (req, res, next) => {
+  if (!req.files || !req.files.image) {
+    return res.status(400).json({
+      ok: false,
+      message: 'No se ha enviado ningún archivo'
+    });
+  }
+
+  const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+  if (!allowedMimeTypes.includes(req.files.image.mimetype)) {
+    return res.status(400).json({
+      ok: false,
+      message: 'Tipo de archivo no permitido. Solo se permiten imagenes JPEG, PNG, GIF y WEBP'
+    });
+  }
+
+  const imageFile = req.files.image;
+  if (!imageFile.data) {
+    return res.status(400).json({
+      ok: false,
+      message: 'Error en buffer'
+    });
+  }
+
+  next();
+};
