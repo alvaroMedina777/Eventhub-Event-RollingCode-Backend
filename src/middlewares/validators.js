@@ -2,6 +2,7 @@
 import { validationResult, check, body, param, query } from "express-validator";
 import User from "../models/User.js";
 import { ROLES } from "../config/roles.js";
+import { AppError } from "../utils/AppError.js";
 
 export const getEventsValidators = [
   query("page")
@@ -380,3 +381,34 @@ export const createPurchaseValidators = [
     .withMessage("La cantidad debe ser un número entero mayor a 0")
     .toInt(),
 ];
+
+//validar tipo de archivo de imagen para subir a cloudinary
+export const validateImageFile = (req, res, next) => {
+  const imageFile = req.files?.image;
+
+  if (!imageFile) {
+    return next(new AppError("No se ha enviado ningún archivo", 400));
+  }
+
+  // Si llegan varios archivos con el mismo nombre de campo, express-fileupload devuelve un array.
+  if (Array.isArray(imageFile)) {
+    return next(new AppError("Solo se permite subir una imagen", 400));
+  }
+
+  const allowedMimeTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+
+  if (!allowedMimeTypes.includes(imageFile.mimetype)) {
+    return next(
+      new AppError(
+        "Tipo de archivo no permitido. Solo se permiten imagenes JPEG, PNG, GIF y WEBP",
+        400,
+      ),
+    );
+  }
+
+  if (!imageFile.data || imageFile.data.length === 0) {
+    return next(new AppError("El archivo está vacío o no se pudo leer", 400));
+  }
+
+  next();
+};

@@ -11,6 +11,7 @@ import { errorHandler, notFound } from "./src/middlewares/errorHandler.js";
 import { apiLimiter } from "./src/middlewares/rateLimit.js";
 import { verifyOrigin } from "./src/middlewares/verifyOrigin.js";
 import { isAllowedOrigin } from "./src/utils/origin.js";
+import uploadRoutes from "./src/routes/upload.routes.js";
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/purchases", purchaseRoutes);
+app.use("/api/upload", uploadRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
