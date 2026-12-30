@@ -11,14 +11,7 @@ import { errorHandler, notFound } from "./src/middlewares/errorHandler.js";
 import { apiLimiter } from "./src/middlewares/rateLimit.js";
 import { verifyOrigin } from "./src/middlewares/verifyOrigin.js";
 import { isAllowedOrigin } from "./src/utils/origin.js";
-import fileUpload from "express-fileupload";
 import uploadRoutes from "./src/routes/upload.routes.js";
-
-import dns from "node:dns";
-
-  if (process.env.NODE_ENV !== "production") {
-    dns.setServers(["8.8.8.8", "1.1.1.1"]);
-  }
 
 const app = express();
 
@@ -38,7 +31,6 @@ app.use(
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 app.use(verifyOrigin);
-app.use(fileUpload());
 
 app.get("/api/health", (req, res) => {
   return res.status(200).json({ ok: true, message: "API activa" });
@@ -49,12 +41,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/events", eventRoutes);
 app.use("/api/purchases", purchaseRoutes);
+app.use("/api/upload", uploadRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
-
-//upload routes
-app.use("/api/upload", uploadRoutes);
 
 try {
   await dbConnect();

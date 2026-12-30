@@ -1,11 +1,11 @@
 import { v2 as cloudinary } from "cloudinary";
-import e from "express";
+import { env } from "./env.js";
 
 //configuracion cloudinary
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
+  cloud_name: env.cloudinaryCloudName,
+  api_key: env.cloudinaryApiKey,
+  api_secret: env.cloudinaryApiSecret,
 });
 
 export default cloudinary;

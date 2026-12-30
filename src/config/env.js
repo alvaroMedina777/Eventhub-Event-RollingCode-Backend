@@ -1,6 +1,14 @@
 const isProduction = process.env.NODE_ENV === "production";
 
-for (const key of ["MONGO_URI", "JWT_SECRET"]) {
+// CAMBIO: se agregaron las variables de Cloudinary como obligatorias
+// para que el servidor falle al iniciar si faltan credenciales de subida.
+for (const key of [
+  "MONGO_URI",
+  "JWT_SECRET",
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET",
+]) {
   if (!process.env[key]) {
     throw new Error(`Falta la variable de entorno obligatoria: ${key}`);
   }
@@ -51,4 +59,7 @@ export const env = {
   cookieSecure: process.env.COOKIE_SECURE
     ? process.env.COOKIE_SECURE === "true"
     : usesCrossSiteCookies,
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET,
 };
