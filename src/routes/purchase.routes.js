@@ -3,6 +3,7 @@ import {
   createPurchase,
   cancelPurchase,
   getPurchases,
+  mercadoPagoWebhook,
 } from "../controllers/purchase.controller.js";
 import { authenticate } from "../middlewares/auth.js";
 import { writeLimiter } from "../middlewares/rateLimit.js";
@@ -22,6 +23,7 @@ router.post(
   handleValidationErrors,
   createPurchase,
 );
+router.post("/webhook", mercadoPagoWebhook);
 router.get("/me", authenticate, getPurchases);
 router.patch(
   "/:id/cancel",

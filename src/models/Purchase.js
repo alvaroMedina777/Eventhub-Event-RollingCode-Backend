@@ -27,10 +27,29 @@ const PurchaseSchema = new Schema(
       enum: ["pending", "completed", "cancelled"],
       default: "pending",
     },
+    expiresAt: {
+      type: Date,
+    },
+    mpPreferenceId: {
+      type: String,
+    },
+    mpPaymentId: {
+      type: String,
+    },
   },
   {
     timestamps: true,
   },
 );
+
+PurchaseSchema.index({ status: 1, expiresAt: 1 });
+
+PurchaseSchema.set("toJSON", {
+  transform: (_, ret) => {
+    delete ret.mpPreferenceId;
+    delete ret.mpPaymentId;
+    return ret;
+  },
+});
 
 export default model("Purchase", PurchaseSchema);

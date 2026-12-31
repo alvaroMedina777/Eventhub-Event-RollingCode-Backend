@@ -18,6 +18,11 @@ const TicketSchema = new Schema(
       ref: "User",
       required: true,
     },
+    number: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
     // código único para validar la entrada (por ejemplo, en un QR).
     code: {
       type: String,
@@ -34,5 +39,7 @@ const TicketSchema = new Schema(
     timestamps: true,
   },
 );
+
+TicketSchema.index({ purchase: 1, number: 1 }, { unique: true });
 
 export default model("Ticket", TicketSchema);

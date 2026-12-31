@@ -1,7 +1,7 @@
 import * as purchaseService from "../services/purchase.service.js";
 
 export const createPurchase = async (req, res) => {
-  const purchase = await purchaseService.createPurchase({
+  const { purchase, checkoutUrl } = await purchaseService.createPurchase({
     eventId: req.body.eventId,
     quantity: req.body.quantity,
     userId: req.user._id,
@@ -11,6 +11,7 @@ export const createPurchase = async (req, res) => {
     ok: true,
     message: "Compra creada correctamente",
     purchase,
+    checkoutUrl,
   });
 };
 
@@ -34,4 +35,32 @@ export const getPurchases = async (req, res) => {
     ok: true,
     purchases,
   });
+};
+
+export const mercadoPagoWebhook = async (req, res) => {
+  const type = [req.query.type, req.body?.type].find(
+    (value) => typeof value === "string",
+  );
+
+  if (type && type !== "payment") {
+    return res.status(200).json({ ok: true });
+  }
+
+  const rawPaymentId =
+    req.query["data.id"] ??
+    req.query.data?.id ??
+    req.body?.data?.id;
+
+  const paymentId =
+    typeof rawPaymentId === "string" || typeof rawPaymentId === "number"
+      ? String(rawPaymentId)
+      : "";
+
+  if (!/^\d{1,20}$/.test(paymentId)) {
+    return res.status(200).json({ ok: true });
+  }
+
+  await purchaseService.processMercadoPagoWebhook(paymentId);
+
+  return res.status(200).json({ ok: true });
 };

@@ -1,7 +1,5 @@
 const isProduction = process.env.NODE_ENV === "production";
 
-// CAMBIO: se agregaron las variables de Cloudinary como obligatorias
-// para que el servidor falle al iniciar si faltan credenciales de subida.
 for (const key of [
   "MONGO_URI",
   "JWT_SECRET",
@@ -48,6 +46,22 @@ const cookieSameSite = (
   process.env.COOKIE_SAMESITE || (usesCrossSiteCookies ? "none" : "lax")
 ).toLowerCase();
 
+const normalizeUrl = (value, name) => {
+  const normalized = value?.trim().replace(/\/+$/, "");
+
+  if (!normalized) return "";
+
+  try {
+    const url = new URL(normalized);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error();
+    }
+    return normalized;
+  } catch {
+    throw new Error(`La URL de ${name} no es válida`);
+  }
+};
+
 export const env = {
   isProduction,
   port: Number(process.env.PORT) || 5300,
@@ -62,4 +76,10 @@ export const env = {
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET,
+  mpAccessToken: process.env.MP_ACCESS_TOKEN?.trim() || "",
+  frontUrl: normalizeUrl(
+    process.env.FRONT_URL || (isProduction ? "" : "http://localhost:5173"),
+    "FRONT_URL",
+  ),
+  apiUrl: normalizeUrl(process.env.API_URL, "API_URL"),
 };
