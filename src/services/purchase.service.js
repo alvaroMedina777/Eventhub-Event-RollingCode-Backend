@@ -4,7 +4,9 @@ import { env } from "../config/env.js";
 import Event from "../models/Event.js";
 import Purchase from "../models/Purchase.js";
 import Ticket from "../models/Ticket.js";
+import User from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
+import { sendPurchaseEmail } from "./mail.service.js";
 import {
   createMercadoPagoPreference,
   expireMercadoPagoPreference,
@@ -67,6 +69,32 @@ const ensureTickets = async (purchase) => {
   }
 };
 
+const sendPurchaseConfirmation = async (purchase) => {
+  try {
+    const [buyer, event] = await Promise.all([
+      User.findById(purchase.user).select("username email"),
+      Event.findById(purchase.event).select("title date location"),
+    ]);
+
+    if (!buyer?.email || !event) return;
+
+    await sendPurchaseEmail({
+      email: buyer.email,
+      username: buyer.username,
+      eventTitle: event.title,
+      eventDate: event.date,
+      eventLocation: event.location,
+      quantity: purchase.quantity,
+      totalPrice: purchase.totalPrice,
+    });
+  } catch (error) {
+    console.error(
+      "No se pudo enviar el email de compra:",
+      error.message,
+    );
+  }
+};
+
 const completePurchase = async (purchase, paymentId) => {
   const completed = await Purchase.findOneAndUpdate(
     { _id: purchase._id, status: "pending" },
@@ -86,6 +114,11 @@ const completePurchase = async (purchase, paymentId) => {
   if (!current) return null;
 
   await ensureTickets(current);
+
+  if (completed) {
+    await sendPurchaseConfirmation(completed);
+  }
+
   return current;
 };
 

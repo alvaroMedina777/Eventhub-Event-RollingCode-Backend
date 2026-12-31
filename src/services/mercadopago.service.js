@@ -29,6 +29,7 @@ export const createMercadoPagoPreference = async ({ purchase, event }) => {
   }
 
   const now = new Date();
+  const panelUrl = `${env.frontUrl}/panel?compra=${purchase._id}`;
   const response = await request("/checkout/preferences", {
     method: "POST",
     body: JSON.stringify({
@@ -46,9 +47,9 @@ export const createMercadoPagoPreference = async ({ purchase, event }) => {
       external_reference: purchase._id.toString(),
       notification_url: `${env.apiUrl}/api/purchases/webhook`,
       back_urls: {
-        success: `${env.frontUrl}/panel`,
-        pending: `${env.frontUrl}/panel`,
-        failure: `${env.frontUrl}/panel`,
+        success: panelUrl,
+        pending: panelUrl,
+        failure: panelUrl,
       },
       auto_return: "approved",
       expires: true,
