@@ -82,4 +82,5 @@ export const env = {
     "FRONT_URL",
   ),
   apiUrl: normalizeUrl(process.env.API_URL, "API_URL"),
+  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || "",
 };

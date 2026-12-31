@@ -85,6 +85,19 @@ export const purchaseIdValidator = param("id")
   .isMongoId()
   .withMessage("ID de compra inválido");
 
+export const conciergeValidators = [
+  body("message")
+    .isString()
+    .withMessage("El mensaje debe ser un texto")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("El mensaje es obligatorio")
+    .bail()
+    .isLength({ max: 500 })
+    .withMessage("El mensaje no puede superar los 500 caracteres"),
+];
+
 export const updateProfileValidators = [
   body("username")
     .isString()
