@@ -1,0 +1,25 @@
+meta {
+  name: Cambiar rol
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/users/{{verifyUserId}}/role
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "role": "organizador"
+  }
+}
+
+tests {
+  test("responde 200 y actualiza el rol", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.ok).to.equal(true);
+    expect(res.body.user.role).to.equal("organizador");
+  });
+}

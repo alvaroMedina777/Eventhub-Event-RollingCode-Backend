@@ -1,0 +1,19 @@
+meta {
+  name: Listar eventos
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/events?page=1&limit=5
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 con eventos paginados", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.ok).to.equal(true);
+    expect(res.body.events).to.be.an("array");
+  });
+}

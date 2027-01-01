@@ -1,0 +1,24 @@
+meta {
+  name: Concierge sin mensaje
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/concierge
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "message": "   "
+  }
+}
+
+tests {
+  test("responde 400 por mensaje vacio", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.ok).to.equal(false);
+  });
+}

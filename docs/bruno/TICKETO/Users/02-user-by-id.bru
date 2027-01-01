@@ -1,0 +1,19 @@
+meta {
+  name: Obtener usuario por ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/users/{{verifyUserId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 con el usuario solicitado", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.ok).to.equal(true);
+    expect(res.body.user.email).to.equal("verificar.bruno@ticketotest.com");
+  });
+}

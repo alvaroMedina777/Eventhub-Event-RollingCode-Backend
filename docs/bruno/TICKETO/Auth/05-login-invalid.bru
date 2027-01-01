@@ -1,0 +1,25 @@
+meta {
+  name: Login invalido
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{adminEmail}}",
+    "password": "Incorrecta123"
+  }
+}
+
+tests {
+  test("responde 401 con credenciales invalidas", function() {
+    expect(res.status).to.equal(401);
+    expect(res.body.ok).to.equal(false);
+  });
+}

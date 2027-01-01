@@ -1,0 +1,23 @@
+meta {
+  name: Subir imagen de evento
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/api/upload/{{eventId}}
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  image: @file(fixtures/event.webp) @contentType(image/webp)
+}
+
+tests {
+  test("responde 200 con la imagen actualizada", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.ok).to.equal(true);
+    expect(res.body.event.image).to.be.a("string");
+  });
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Crear compra
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/purchases
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "eventId": "{{eventId}}",
+    "quantity": 1
+  }
+}
+
+script:post-response {
+  bru.setVar("createdPurchaseId", res.body.purchase._id);
+}
+
+tests {
+  test("responde 201 y crea la compra", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.ok).to.equal(true);
+    expect(res.body.purchase).to.be.an("object");
+  });
+}
