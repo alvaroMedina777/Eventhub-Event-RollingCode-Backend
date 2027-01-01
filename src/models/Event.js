@@ -65,4 +65,12 @@ const EventSchema = new Schema(
   },
 );
 
+// indices para los filtros y el ordenamiento del listado de eventos
+EventSchema.index({ isActive: 1, date: 1 });
+EventSchema.index({ isActive: 1, price: 1 });
+EventSchema.index({ isActive: 1, title: 1 });
+EventSchema.index({ isActive: 1, createdAt: 1 });
+EventSchema.index({ isActive: 1, category: 1 });
+EventSchema.index({ createdBy: 1, isActive: 1 });
+
 export default model("Event", EventSchema);

@@ -2,6 +2,7 @@
 import { validationResult, check, body, param, query } from "express-validator";
 import User from "../models/User.js";
 import { ROLES } from "../config/roles.js";
+import { AppError } from "../utils/AppError.js";
 
 export const getEventsValidators = [
   query("page")
@@ -84,6 +85,19 @@ export const purchaseIdValidator = param("id")
   .isMongoId()
   .withMessage("ID de compra inválido");
 
+export const conciergeValidators = [
+  body("message")
+    .isString()
+    .withMessage("El mensaje debe ser un texto")
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage("El mensaje es obligatorio")
+    .bail()
+    .isLength({ max: 500 })
+    .withMessage("El mensaje no puede superar los 500 caracteres"),
+];
+
 export const updateProfileValidators = [
   body("username")
     .isString()
@@ -118,6 +132,32 @@ export const handleValidationErrors = (req, res, next) => {
   }
   next();
 };
+
+const isValidImage = (value) => {
+  if (typeof value !== "string") return false;
+
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+const imageValidators = () =>
+  check("image")
+    .optional()
+    .isString()
+    .withMessage("La imagen debe ser un texto")
+    .bail()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage("La imagen no puede superar los 500 caracteres")
+    .bail()
+    .custom(isValidImage)
+    .withMessage("La imagen debe ser una URL válida o una ruta relativa");
 
 // validaciones para crear un evento
 export const createEventValidators = [
@@ -167,13 +207,7 @@ export const createEventValidators = [
     .trim()
     .isLength({ max: 60 })
     .withMessage("La categoría no puede superar los 60 caracteres"),
-  check("image")
-    .optional()
-    .isLength({ max: 500 })
-    .withMessage("La imagen no puede superar los 500 caracteres")
-    .bail()
-    .isURL()
-    .withMessage("La imagen debe ser una URL válida"),
+  imageValidators(),
 ];
 
 // validaciones para actualizar: todos los campos son opcionales
@@ -227,13 +261,7 @@ export const updateEventValidators = [
     .trim()
     .isLength({ max: 60 })
     .withMessage("La categoría no puede superar los 60 caracteres"),
-  check("image")
-    .optional()
-    .isLength({ max: 500 })
-    .withMessage("La imagen no puede superar los 500 caracteres")
-    .bail()
-    .isURL()
-    .withMessage("La imagen debe ser una URL válida"),
+  imageValidators(),
   check("isActive")
     .optional()
     .isBoolean()
@@ -366,3 +394,34 @@ export const createPurchaseValidators = [
     .withMessage("La cantidad debe ser un número entero mayor a 0")
     .toInt(),
 ];
+
+//validar tipo de archivo de imagen para subir a cloudinary
+export const validateImageFile = (req, res, next) => {
+  const imageFile = req.files?.image;
+
+  if (!imageFile) {
+    return next(new AppError("No se ha enviado ningún archivo", 400));
+  }
+
+  // Si llegan varios archivos con el mismo nombre de campo, express-fileupload devuelve un array.
+  if (Array.isArray(imageFile)) {
+    return next(new AppError("Solo se permite subir una imagen", 400));
+  }
+
+  const allowedMimeTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+
+  if (!allowedMimeTypes.includes(imageFile.mimetype)) {
+    return next(
+      new AppError(
+        "Tipo de archivo no permitido. Solo se permiten imagenes JPEG, PNG, GIF y WEBP",
+        400,
+      ),
+    );
+  }
+
+  if (!imageFile.data || imageFile.data.length === 0) {
+    return next(new AppError("El archivo está vacío o no se pudo leer", 400));
+  }
+
+  next();
+};

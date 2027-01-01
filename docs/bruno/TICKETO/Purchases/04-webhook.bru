@@ -1,0 +1,24 @@
+meta {
+  name: Webhook de Mercado Pago
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/purchases/webhook
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "type": "payment"
+  }
+}
+
+tests {
+  test("responde 200 ante una notificacion sin pago", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.ok).to.equal(true);
+  });
+}

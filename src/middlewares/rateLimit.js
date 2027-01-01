@@ -51,3 +51,10 @@ export const verifyEmailLimiter = createLimiter({
   skipSuccessfulRequests: true,
   message: "Demasiados intentos de verificación. Intentá nuevamente más tarde.",
 });
+
+export const conciergeLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message:
+    "Hiciste muchas consultas al concierge. Probá de nuevo en unos minutos.",
+});

@@ -1,0 +1,36 @@
+meta {
+  name: Crear evento
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Evento creado desde Bruno",
+    "description": "Evento de prueba creado con la coleccion de Bruno.",
+    "date": "2030-09-15T20:00:00-03:00",
+    "location": "Auditorio Bruno, Rosario",
+    "price": 10000,
+    "capacity": 100,
+    "availableTickets": 80,
+    "category": "Otros"
+  }
+}
+
+script:post-response {
+  bru.setVar("createdEventId", res.body.event._id);
+}
+
+tests {
+  test("responde 201 y crea el evento", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.ok).to.equal(true);
+    expect(res.body.event.title).to.equal("Evento creado desde Bruno");
+  });
+}

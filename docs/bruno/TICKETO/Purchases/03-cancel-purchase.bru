@@ -1,0 +1,19 @@
+meta {
+  name: Cancelar compra
+  type: http
+  seq: 3
+}
+
+patch {
+  url: {{baseUrl}}/api/purchases/{{pendingPurchaseId}}/cancel
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200 y cancela la compra pendiente", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.ok).to.equal(true);
+    expect(res.body.purchase.status).to.equal("cancelled");
+  });
+}
